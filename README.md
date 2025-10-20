@@ -163,6 +163,3 @@ This repository contains a comprehensive set of N8N workflows designed to automa
 
 - Monitor Slack error channels for workflow issues
 - Regularly review AI classification accuracy
-
-
-This suite of workflows provides end-to-end automation for lead management, from initial contact through follow-up and classification, ensuring consistent engagement and data accuracy across platforms.
