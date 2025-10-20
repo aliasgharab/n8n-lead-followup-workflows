@@ -1,0 +1,577 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "const TEN_MINUTES = 10 * 60 * 1000; // 5 minutes in milliseconds\nconst now = Date.now();\n\n// Flatten and filter results\nconst allResults = items.flatMap(item => item.json.results || []);\n\nreturn allResults\n  .filter(entry =>\n    entry.engagement?.type === 'MEETING' &&\n    entry.metadata?.hasOwnProperty('internalMeetingNotes') &&\n    entry.metadata.internalMeetingNotes.trim() !== '' &&\n    now - entry.metadata.endTime <= TEN_MINUTES &&\n    entry.metadata.meetingOutcome == 'COMPLETED'\n  )\n  .map(entry => ({ json: entry }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1472,
+        -112
+      ],
+      "id": "5f72a99c-effe-4a0f-b821-1264c4013d7a",
+      "name": "Filter Engagements"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code node (JavaScript)\n\nfunction escapeRegExp(s) {\n  return s.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\n}\n\nfunction htmlToText(html) {\n  return html\n    .replace(/<a[^>]*>([\\s\\S]*?)<\\/a>/gi, '$1')   // keep anchor text\n    .replace(/<br\\s*\\/?>/gi, '\\n')                // br -> newline\n    .replace(/<\\/p>\\s*<p>/gi, '\\n')               // join paragraphs cleanly\n    .replace(/<[^>]+>/g, '')                      // strip remaining tags\n    .replace(/\\s+/g, ' ')                         // collapse whitespace\n    .trim();\n}\n\nfunction extractSection(html, sectionTitle) {\n  // Match any heading level H1–H6 with optional colon, grab until next heading\n  const pattern = new RegExp(\n    `<h[1-6][^>]*>\\\\s*${escapeRegExp(sectionTitle)}\\\\s*:?\\\\s*</h[1-6]>([\\\\s\\\\S]*?)(?=<h[1-6][^>]*>|$)`,\n    'i'\n  );\n  const match = html.match(pattern);\n  if (!match) return [];\n\n  const content = match[1];\n\n  // Prefer list items\n  const listItems = [...content.matchAll(/<li[^>]*>([\\s\\S]*?)<\\/li>/gi)]\n    .map(m => htmlToText(m[1]))\n    .filter(Boolean);\n  if (listItems.length) return listItems;\n\n  // Fallback: paragraphs (use [\\s\\S] so newlines are included)\n  const paras = [...content.matchAll(/<p[^>]*>([\\s\\S]*?)<\\/p>/gi)]\n    .map(m => htmlToText(m[1]))\n    .filter(Boolean);\n  if (paras.length) return paras;\n\n  // Last resort: strip everything\n  const text = htmlToText(content);\n  return text ? [text] : [];\n}\n\nreturn items.map(item => {\n  const html =\n    item.json?.metadata?.internalMeetingNotes ??\n    item.json?.internalMeetingNotes ??\n    '';\n\n  const meetingPurposeArr = extractSection(html, 'Meeting Purpose');\n\n  return {\n    json: {\n      engagementId: item.json?.engagement?.id,\n      contactIds: item.json?.associations?.contactIds,\n      meetingPurpose: meetingPurposeArr[0] || '',\n      keyTakeaways: extractSection(html, 'Key Takeaways'),\n      actionItems: extractSection(html, 'Action Items'),\n      nextSteps: extractSection(html, 'Next Steps'),\n    },\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1248,
+        -112
+      ],
+      "id": "625f1b52-7150-4274-9a9b-535f27320af8",
+      "name": "Extract AI Summary"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.hubapi.com/engagements/v1/engagements/recent/modified?count=10",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1696,
+        -112
+      ],
+      "id": "d5756c98-1748-4e57-bdb7-66a4e1b50b16",
+      "name": "Get Recent Engagements"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4",
+          "mode": "list",
+          "cachedResultName": "gpt-4"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -1024,
+        144
+      ],
+      "id": "c8cfc87d-0bb1-4905-a411-c37ee511afd4",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "3sjeWqBHnKf1al14",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=**Prompt:**\nYou are a professional lead follow-up assistant. The meeting is about selling grant fund pro to the clients/companies, the summary should have explainations about grant fund pro and other keywords like: 'grant fund pro', 'demo', 'signup', '14 day free trial' and other words similiar. Your task is to review meeting details and classify each lead into **one** of the following four categories:\n\n1. **Pitched Platform** – The platform was presented, and a follow-up is needed within a month.\n2. **Didn’t Go Well** – The meeting occurred, but the lead showed no interest or was not a good fit (cold lead).\n3. **Irrelevant** – The meeting notes lack sufficient information to determine the lead status.\n\nYou will be provided with meeting information. Based on the content, respond with **only one** of the four categories above and the contact id ({{ $json.contactIds[0] }}) **after**, seperate with a comma **with no spaces** in between.\n\nBelow is the meeting information:\n\nMeeting Purpose: {{ $json.meetingPurpose }}  \nNext Steps: {{ $json.nextSteps }}  \nAction Items: {{ $json.actionItems }}\n\n**Do not bold any part of your response.**\n**Do not include explanations, commentary, or extra text.**",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        -1024,
+        -112
+      ],
+      "id": "567426b5-e907-4867-85ed-954b0e39dd37",
+      "name": "Determine the Lead Stage from the summary"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5c30029c-72be-4593-98ef-22cdb1d0ea04",
+              "leftValue": "={{ $json.text }}",
+              "rightValue": "Pitched Platform",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "ca00aef8-033a-44fd-b783-2f30108032de",
+              "leftValue": "={{ $json.text }}",
+              "rightValue": "Cold Lead",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -640,
+        -112
+      ],
+      "id": "888b2425-0fcc-4bb3-9626-0f93180c4517",
+      "name": "Check if the Lead Stage is valid"
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "operation": "search",
+        "filterGroupsUi": {
+          "filterGroupsValues": [
+            {
+              "filtersUi": {
+                "filterValues": [
+                  {
+                    "propertyName": "hs_object_id|number",
+                    "value": "={{$json.text.split(\",\")[1]}}"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.1,
+      "position": [
+        -400,
+        -128
+      ],
+      "id": "60980659-9111-4da1-a53d-12dc1994dbbb",
+      "name": "Find info of contact",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "content": "## Get Latest Hubspot Engagment\n\nCheck if the Engagement based on this criteria:\n- The Engagement type is 'MEETING'.\n- The Meeting engagement has a property called internalMeetingNotes.\n- The Meeting engagement is less than 10 minutes old.\n- The Meeting engagement's meeting outcome is 'COMPLETED'.\n\nIf it matches the criteria then extract these AI summary parts:\n- Meeting Purpose\n- Action Items\n- Key Takeaways\n- Next Steps",
+        "height": 560,
+        "width": 672
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1792,
+        -432
+      ],
+      "typeVersion": 1,
+      "id": "3839186d-30df-4977-95b4-513bffef5db2",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Determine the result of meeting\n\nThe LLM Model checks if the Lead falls under 'Pitched Platform', 'Not Interested' or 'Irrelevant'. It makes the decision based on context from the meeting summary ",
+        "height": 432,
+        "width": 352,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1072,
+        -304
+      ],
+      "typeVersion": 1,
+      "id": "e1722149-df5e-491e-a165-b820757ad2e5",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Update Lead Stage\nUpdate the lead stage based on LLM Output by getting the info from HubSpot and matching it within the Clients Tracker\n\nThe rest of it is checking if the info is valid and making sure the correct info gets inputted into the Clients Tracker\n",
+        "height": 560,
+        "width": 1328
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -688,
+        -304
+      ],
+      "typeVersion": 1,
+      "id": "6d7a0fe0-a788-485f-8ef0-406a492b02c1",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        -240,
+        -128
+      ],
+      "id": "b1beac4e-be53-4d6b-aec8-4e275780cdbc",
+      "name": "Get Rows",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleApi": {
+          "id": "FdGoGeczA7ukX9qK",
+          "name": "Google Service Account account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ca00aef8-033a-44fd-b783-2f30108032de",
+              "leftValue": "={{ $input.item.json}}",
+              "rightValue": "Cold Lead",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -32,
+        -128
+      ],
+      "id": "4dedee7a-67b0-415f-becd-ceef803cfd91",
+      "name": "Check if a Lead is found"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        448,
+        -240
+      ],
+      "id": "22729902-2d6e-4b85-b0fa-008d002a77b1",
+      "name": "Pitched Platform - Update details of Lead in sheet",
+      "credentials": {
+        "googleApi": {
+          "id": "FdGoGeczA7ukX9qK",
+          "name": "Google Service Account account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0992CK8G9X",
+          "mode": "list",
+          "cachedResultName": "errors"
+        },
+        "text": "=WK2: {{ $('Find info of contact').item.json.properties.firstname }} {{ $('Find info of contact').item.json.properties.lastname }} is not in the Client Tracker or is spelled differently.",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        96
+      ],
+      "id": "3a782804-a325-4cae-ada6-06538369a421",
+      "name": "Send a message",
+      "webhookId": "3e6114f2-01c8-4fec-af9f-bc5fd0107549",
+      "alwaysOutputData": false,
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Determine the Lead Stage from the summary').item.json.text }}",
+                    "rightValue": "Pitched Platform",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "6e622f93-d387-4c37-bd5f-687cab411e77"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "549ce29c-11f7-4b1f-bad3-7895534c31a6",
+                    "leftValue": "={{ $('Determine the Lead Stage from the summary').item.json.text }}",
+                    "rightValue": "Not",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        192,
+        -144
+      ],
+      "id": "c6e397fd-3b8c-42a2-973a-238e2ea246dd",
+      "name": "Switch based on Lead Stage"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        448,
+        -48
+      ],
+      "id": "c6844ad6-864e-4c84-a7c9-6bae6265828b",
+      "name": "Cold Lead - Update details of Lead in sheet",
+      "credentials": {
+        "googleApi": {
+          "id": "FdGoGeczA7ukX9qK",
+          "name": "Google Service Account account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "*/10 9-23 * * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1920,
+        -112
+      ],
+      "id": "24989013-4736-4d9b-af26-c7a75cddd437",
+      "name": "Runs Every 10 minutes"
+    }
+  ],
+  "connections": {
+    "Filter Engagements": {
+      "main": [
+        [
+          {
+            "node": "Extract AI Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract AI Summary": {
+      "main": [
+        [
+          {
+            "node": "Determine the Lead Stage from the summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Recent Engagements": {
+      "main": [
+        [
+          {
+            "node": "Filter Engagements",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Determine the Lead Stage from the summary",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Determine the Lead Stage from the summary": {
+      "main": [
+        [
+          {
+            "node": "Check if the Lead Stage is valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if the Lead Stage is valid": {
+      "main": [
+        [
+          {
+            "node": "Find info of contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find info of contact": {
+      "main": [
+        [
+          {
+            "node": "Get Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Rows": {
+      "main": [
+        [
+          {
+            "node": "Check if a Lead is found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if a Lead is found": {
+      "main": [
+        [
+          {
+            "node": "Switch based on Lead Stage",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch based on Lead Stage": {
+      "main": [
+        [
+          {
+            "node": "Pitched Platform - Update details of Lead in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cold Lead - Update details of Lead in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Runs Every 10 minutes": {
+      "main": [
+        [
+          {
+            "node": "Get Recent Engagements",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0dc57cc3c2829bcff7e13d76521bf2d1b2f20bf315a9e4eb0d557facbe037906"
+  }
+}

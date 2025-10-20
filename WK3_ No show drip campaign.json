@@ -1,0 +1,825 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "operation": "search",
+        "returnAll": true,
+        "filterGroupsUi": {
+          "filterGroupsValues": [
+            {
+              "filtersUi": {
+                "filterValues": [
+                  {
+                    "propertyName": "hs_full_name_or_email|string",
+                    "value": "={{ $json.Name }}"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.1,
+      "position": [
+        -528,
+        640
+      ],
+      "id": "722f2670-5261-42f6-8077-c234e52d25cc",
+      "name": "Find info of contact4",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        -2064,
+        640
+      ],
+      "id": "5ff8c855-3b54-4f02-9eca-eb43cf06eb8a",
+      "name": "Get row(s) in sheet for No Show",
+      "credentials": {
+        "googleApi": {
+          "id": "FdGoGeczA7ukX9qK",
+          "name": "Google Service Account account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4d67ec8c-82da-4839-9140-d56f54fefa7e",
+              "leftValue": "={{ $json[\"Lead Stage\"] }}",
+              "rightValue": "3. No Show",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "c9a697ee-c427-4ed7-932b-32a4ae06f0e6",
+              "leftValue": "={{ $json[\"RT Started\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "54abe31b-554e-407f-a5bf-2938b6525a09",
+              "leftValue": "={{ $json['Last Date of Contact'] }}",
+              "rightValue": "2025-07-01T00:00:00",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -1840,
+        640
+      ],
+      "id": "51ea297b-acad-4eae-b6dc-b3f43bc6503f",
+      "name": "Check Lead Stage, Check RT Started, has Late Date of Contact"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "54abe31b-554e-407f-a5bf-2938b6525a09",
+              "leftValue": "={{ $json['Last Date of Contact'] }}",
+              "rightValue": "2025-07-01T00:00:00",
+              "operator": {
+                "type": "dateTime",
+                "operation": "after"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -1616,
+        640
+      ],
+      "id": "1f5bfafd-4ae5-4f97-9427-740f1a042338",
+      "name": "Has a Last Date of Contact after July 1"
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "operation": "search",
+        "returnAll": true,
+        "filterGroupsUi": {
+          "filterGroupsValues": [
+            {
+              "filtersUi": {
+                "filterValues": [
+                  {
+                    "propertyName": "hs_full_name_or_email|string",
+                    "value": "={{ $json.Name }}"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.1,
+      "position": [
+        -528,
+        256
+      ],
+      "id": "835d1134-90b1-421d-8aa3-776341cea604",
+      "name": "Find info of contact2",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9,12,16 * * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -2288,
+        640
+      ],
+      "id": "d2c2407d-4df8-40b5-a61c-59e215ff602d",
+      "name": "Run at 9 AM, 12 PM, and 4 PM"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0992CK8G9X",
+          "mode": "list",
+          "cachedResultName": "errors"
+        },
+        "text": "=WK3: {{ $('First Branch - Switch for days passed').item.json.Name }} does not have a email in hubspot or in the google sheet",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        -80,
+        352
+      ],
+      "id": "7aa54934-df39-4f51-9d9a-c0731850469b",
+      "name": "Send a message",
+      "webhookId": "3e6114f2-01c8-4fec-af9f-bc5fd0107549",
+      "alwaysOutputData": false,
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0992CK8G9X",
+          "mode": "list",
+          "cachedResultName": "errors"
+        },
+        "text": "=WK3: {{ $('First Branch - Switch for days passed').item.json.Name }} does not have a email in hubspot or in the google sheet",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        -80,
+        736
+      ],
+      "id": "d0f0323e-5f69-4f0f-9a74-8ac98c63ab9b",
+      "name": "Send a message1",
+      "webhookId": "3e6114f2-01c8-4fec-af9f-bc5fd0107549",
+      "alwaysOutputData": false,
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "content": "## Filtering and Formatting\nCheck if the Lead Follows this criteria:\n- Lead Stage is: '3. No Show'\n- RT has not been started\n- Has a Last Date of contact (target recent leads)\n- Last Date of contact is after July 1, 2025 (target recent leads)\n\nThen switch all the dates to Luxon to account for unformatted dates\n\n\n",
+        "height": 464,
+        "width": 896
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2112,
+        384
+      ],
+      "typeVersion": 1,
+      "id": "036a14f0-5d78-4a14-baf9-f8f946f1ea40",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Second round of Filtering\nCheck if they have a email in client tracker, if they do then send email (Second branch), otherwise try to find it through hubspot (First branch).\n\nBoth branch has a switch statement that determines if it has been 3 or 10 days since last date of contact. This determines the body of the email draft sent.\n\n\n\n",
+        "height": 976,
+        "width": 528,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1184,
+        176
+      ],
+      "typeVersion": 1,
+      "id": "432f064b-04b1-4a57-a429-25b5a0f1929a",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## First Branch (Check for email in HubSpot)\nSince there is no email in the client tracker, we check if there is a email within HubSpot based on the Name. \n\nIf there is, we use that email in the draft. Otherwise, we send a slack message mentioning the missing data for the particular person.\n\nThe email message type is in HTML, you can use any AI tool like ChatGPT to generate this message or make changes to the current one",
+        "height": 928,
+        "width": 704,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -576,
+        -48
+      ],
+      "typeVersion": 1,
+      "id": "9ac56b95-9f40-469c-882b-1ec0557314d9",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Second Branch (Has Email) \n\nThe email message type is in HTML, you can use any AI tool like ChatGPT to generate this message or make changes to the current one",
+        "height": 528,
+        "width": 720
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -576,
+        896
+      ],
+      "typeVersion": 1,
+      "id": "f0f8742a-a31e-4bdd-a53e-06fdc8e7f242",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "Lorem ipsum dolor sit amet consectetur adipiscing elit.",
+        "bodyContent": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Email</title>\n</head>\n<body style=\"margin:0; padding:0; font-family: Arial, sans-serif; background-color:#ffffff; color:#333333; line-height:1.6;\">\n\n  <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">\n    <tr>\n      <td align=\"center\">\n        <table width=\"800\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color:#ffffff; padding:20px;\">\n\n          <!-- Greeting -->\n          <tr>\n            <td style=\"font-size:16px; padding-bottom:15px;\">\n              Hi {{ $json.properties.firstname }},\n            </td>\n          </tr>\n\n          <!-- Body -->\n          <tr>\n            <td style=\"font-size:16px; padding-bottom:20px; line-height:1.5; color:#333333;\">\n            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.\n            </td>\n          </tr>\n\n          <tr>\n            <td style=\"font-size:16px; padding-bottom:20px;\">\n              Thank you,<br><br>\n              Lorem ipsum\n            </td>\n          </tr>\n\n          <!-- Signature -->\n          <tr>\n            <td style=\"font-size:14px; color:#555555; padding-top:20px; border-top:1px solid #dddddd;\">\nLorem ipsum dolor sit amet consectetur adipiscing elit. \nDolor sit amet consectetur adipiscing elit quisque faucibus.\n            </td>\n          </tr>\n\n        </table>\n      </td>\n    </tr>\n  </table>\n\n</body>\n</html>\n",
+        "additionalFields": {
+          "bodyContentType": "html",
+          "toRecipients": "={{ $json.properties.email }}"
+        }
+      },
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        -80,
+        160
+      ],
+      "id": "b7329bab-8bb4-4ac9-ac4c-5efa6caa6aba",
+      "name": "First Branch - 3 days, No show draft email",
+      "webhookId": "adf5b732-6e3e-47da-a981-a3a977a18055"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "Lorem ipsum dolor sit amet consectetur adipiscing elit.",
+        "bodyContent": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Email</title>\n</head>\n<body style=\"margin:0; padding:0; font-family: Arial, sans-serif; background-color:#ffffff; color:#333333; line-height:1.6;\">\n\n  <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">\n    <tr>\n      <td align=\"center\">\n        <table width=\"800\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color:#ffffff; padding:20px;\">\n\n          <!-- Greeting -->\n          <tr>\n            <td style=\"font-size:16px; padding-bottom:15px;\">\n              Hi {{ $json.properties.firstname }},\n            </td>\n          </tr>\n\n          <!-- Body -->\n          <tr>\n            <td style=\"font-size:16px; padding-bottom:20px; line-height:1.5; color:#333333;\">\n            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.\n            </td>\n          </tr>\n\n          <tr>\n            <td style=\"font-size:16px; padding-bottom:20px;\">\n              Thank you,<br><br>\n              Lorem ipsum\n            </td>\n          </tr>\n\n          <!-- Signature -->\n          <tr>\n            <td style=\"font-size:14px; color:#555555; padding-top:20px; border-top:1px solid #dddddd;\">\nLorem ipsum dolor sit amet consectetur adipiscing elit. \nDolor sit amet consectetur adipiscing elit quisque faucibus.\n            </td>\n          </tr>\n\n        </table>\n      </td>\n    </tr>\n  </table>\n\n</body>\n</html>\n",
+        "additionalFields": {
+          "bodyContentType": "html",
+          "toRecipients": "={{ $json.properties.email }}"
+        }
+      },
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        -80,
+        560
+      ],
+      "id": "b3659594-62f9-415a-bcb7-f3b5869c2526",
+      "name": "First Branch - 10 days, No show draft email",
+      "webhookId": "adf5b732-6e3e-47da-a981-a3a977a18055"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "Lorem ipsum dolor sit amet consectetur adipiscing elit.",
+        "bodyContent": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Email</title>\n</head>\n<body style=\"margin:0; padding:0; font-family: Arial, sans-serif; background-color:#ffffff; color:#333333; line-height:1.6;\">\n\n  <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">\n    <tr>\n      <td align=\"center\">\n        <table width=\"800\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color:#ffffff; padding:20px;\">\n\n          <!-- Greeting -->\n          <tr>\n            <td style=\"font-size:16px; padding-bottom:15px;\">\n              Hi {{ $json.Name.split(\" \")[0] }},\n            </td>\n          </tr>\n\n          <!-- Body -->\n          <tr>\n            <td style=\"font-size:16px; padding-bottom:20px; line-height:1.5; color:#333333;\">\n              Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.\n            </td>\n          </tr>\n\n          <tr>\n            <td style=\"font-size:16px; padding-bottom:20px;\">\n              Thank you,<br><br>\n              Lorem ipsum\n            </td>\n          </tr>\n\n          <!-- Signature -->\n          <tr>\n            <td style=\"font-size:14px; color:#555555; padding-top:20px; border-top:1px solid #dddddd;\">\nLorem ipsum dolor sit amet consectetur adipiscing elit. \nDolor sit amet consectetur adipiscing elit quisque faucibus.\n            \n            </td>\n          </tr>\n\n        </table>\n      </td>\n    </tr>\n  </table>\n\n</body>\n</html>",
+        "additionalFields": {
+          "bodyContentType": "html",
+          "toRecipients": "={{ $json.Email }}"
+        }
+      },
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        -272,
+        1040
+      ],
+      "id": "3baf48e1-05d4-4871-b19b-1754eee03fad",
+      "name": "Second Branch - 3 days, No show draft email",
+      "webhookId": "adf5b732-6e3e-47da-a981-a3a977a18055"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "Lorem ipsum dolor sit amet consectetur adipiscing elit.",
+        "bodyContent": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Email</title>\n</head>\n<body style=\"margin:0; padding:0; font-family: Arial, sans-serif; background-color:#ffffff; color:#333333; line-height:1.6;\">\n\n  <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">\n    <tr>\n      <td align=\"center\">\n        <table width=\"800\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color:#ffffff; padding:20px;\">\n\n          <!-- Greeting -->\n          <tr>\n            <td style=\"font-size:16px; padding-bottom:15px;\">\n              Hi {{ $json.Name.split(\" \")[0] }},\n            </td>\n          </tr>\n\n          <!-- Body -->\n          <tr>\n            <td style=\"font-size:16px; padding-bottom:20px; line-height:1.5; color:#333333;\">\n              Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.\n            </td>\n          </tr>\n\n          <tr>\n            <td style=\"font-size:16px; padding-bottom:20px;\">\n              Thank you,<br><br>\n              Lorem ipsum dolor sit amet consectetur adipiscing.\n            </td>\n          </tr>\n\n          <!-- Signature -->\n          <tr>\n            <td style=\"font-size:14px; color:#555555; padding-top:20px; border-top:1px solid #dddddd;\">\nLorem ipsum dolor sit amet consectetur adipiscing elit. \nDolor sit amet consectetur adipiscing elit quisque faucibus.\n            </td>\n          </tr>\n\n        </table>\n      </td>\n    </tr>\n  </table>\n\n</body>\n</html>\n",
+        "additionalFields": {
+          "toRecipients": "={{ $json.Email }}"
+        }
+      },
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        -272,
+        1248
+      ],
+      "id": "4a02f1cc-0206-4bac-8452-eb68bdfeee9f",
+      "name": "Second Branch - 10 days, No show draft email",
+      "webhookId": "adf5b732-6e3e-47da-a981-a3a977a18055"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c6f0fa0e-1cbf-4da9-8928-a11502da0991",
+              "name": "Last Date of Contact",
+              "type": "string",
+              "value": "={{ new Date($json[\"Last Date of Contact\"]).toISOString() }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "778595d1-3f38-4b82-9c73-106478f75064",
+      "name": "Fix Dates to Luxon",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -1392,
+        640
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1691d737-89bd-4577-a293-0141ad3027f2",
+              "leftValue": "={{ $json.Email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1168,
+        640
+      ],
+      "id": "4127a9d0-22b0-48a5-b276-b1baf1932a3d",
+      "name": "Check if Lead has Email"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{\n  Math.floor(DateTime.utc().startOf(\"day\").diff(\n    DateTime.fromISO($json[\"Last Date of Contact\"]).startOf(\"day\"),\n    \"days\"\n  ).days)\n}}",
+                    "rightValue": 3,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "id": "495202a3-7654-4c47-9712-32d5b213a4e5"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Email 2"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "3705a227-7f01-4e4c-b348-f112e137fd44",
+                    "leftValue": "={{\n  Math.floor(DateTime.utc().startOf(\"day\").diff(\n    DateTime.fromISO($json[\"Last Date of Contact\"]).startOf(\"day\"),\n    \"days\"\n  ).days)\n}}",
+                    "rightValue": 10,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Email 3"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -944,
+        448
+      ],
+      "id": "6d4d44c7-ddc6-4193-9fdf-3ad36a1a7152",
+      "name": "First Branch - Switch for days passed"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{\n  Math.floor(DateTime.utc().startOf(\"day\").diff(\n    DateTime.fromISO($json[\"Last Date of Contact\"]).startOf(\"day\"),\n    \"days\"\n  ).days)\n}}",
+                    "rightValue": 3,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "id": "495202a3-7654-4c47-9712-32d5b213a4e5"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Email 2"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "3705a227-7f01-4e4c-b348-f112e137fd44",
+                    "leftValue": "={{\n  Math.floor(DateTime.utc().startOf(\"day\").diff(\n    DateTime.fromISO($json[\"Last Date of Contact\"]).startOf(\"day\"),\n    \"days\"\n  ).days)\n}}",
+                    "rightValue": 10,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Email 3"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -944,
+        928
+      ],
+      "id": "2d7f35f5-a0b6-4e56-8808-2586a31dc6dc",
+      "name": "Second Branch - Switch for days passed"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "125a4f1f-f7ed-4000-bb83-aca3df7ab8bb",
+              "leftValue": "={{$input.item.json}}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -304,
+        256
+      ],
+      "id": "cab360ff-be8f-498c-839c-b7708f538968",
+      "name": "Check if hubspot returned a valid contact"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "125a4f1f-f7ed-4000-bb83-aca3df7ab8bb",
+              "leftValue": "={{$input.item.json}}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -304,
+        640
+      ],
+      "id": "958a86a4-8a89-4326-9e51-5f18182ef728",
+      "name": "Check if hubspot returned a valid contact1"
+    }
+  ],
+  "connections": {
+    "Find info of contact4": {
+      "main": [
+        [
+          {
+            "node": "Check if hubspot returned a valid contact1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet for No Show": {
+      "main": [
+        [
+          {
+            "node": "Check Lead Stage, Check RT Started, has Late Date of Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Lead Stage, Check RT Started, has Late Date of Contact": {
+      "main": [
+        [
+          {
+            "node": "Has a Last Date of Contact after July 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has a Last Date of Contact after July 1": {
+      "main": [
+        [
+          {
+            "node": "Fix Dates to Luxon",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find info of contact2": {
+      "main": [
+        [
+          {
+            "node": "Check if hubspot returned a valid contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run at 9 AM, 12 PM, and 4 PM": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet for No Show",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fix Dates to Luxon": {
+      "main": [
+        [
+          {
+            "node": "Check if Lead has Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if Lead has Email": {
+      "main": [
+        [
+          {
+            "node": "First Branch - Switch for days passed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Second Branch - Switch for days passed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "First Branch - Switch for days passed": {
+      "main": [
+        [
+          {
+            "node": "Find info of contact2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Find info of contact4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Second Branch - Switch for days passed": {
+      "main": [
+        [
+          {
+            "node": "Second Branch - 3 days, No show draft email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Second Branch - 10 days, No show draft email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if hubspot returned a valid contact": {
+      "main": [
+        [
+          {
+            "node": "First Branch - 3 days, No show draft email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if hubspot returned a valid contact1": {
+      "main": [
+        [
+          {
+            "node": "First Branch - 10 days, No show draft email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0dc57cc3c2829bcff7e13d76521bf2d1b2f20bf315a9e4eb0d557facbe037906"
+  }
+}

@@ -1,0 +1,266 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4",
+          "mode": "list",
+          "cachedResultName": "gpt-4"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        192,
+        144
+      ],
+      "id": "6c58fc07-4507-4fd2-9fe3-6841f56c0ba8",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "*/5 9-23 * * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -720,
+        -80
+      ],
+      "id": "cd2ad044-142c-476c-a19e-693343275ad1",
+      "name": "Runs Every 5 minutes"
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "operation": "search",
+        "returnAll": true,
+        "filterGroupsUi": {
+          "filterGroupsValues": [
+            {
+              "filtersUi": {
+                "filterValues": [
+                  {
+                    "propertyName": "hs_object_id|number",
+                    "value": "={{ $('Filter Engagements').item.json.associations.contactIds[0] }}"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.1,
+      "position": [
+        608,
+        -80
+      ],
+      "id": "fa23b34b-b504-4912-aecd-ae787011795c",
+      "name": "Find info of contact"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "Lorem ipsum dolor sit amet consectetur adipiscing elit.",
+        "bodyContent": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Email</title>\n</head>\n<body style=\"margin:0; padding:0; font-family: Arial, sans-serif; background-color:#ffffff; color:#333333; line-height:1.6;\">\n\n  <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">\n    <tr>\n      <td align=\"center\">\n        <table width=\"800\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color:#ffffff; padding:20px;\">\n\n          <!-- Greeting -->\n          <tr>\n            <td style=\"font-size:16px; padding-bottom:15px;\">\n              Hi {{ $json.properties.firstname.toSentenceCase()}},\n            </td>\n          </tr>\n\n          <!-- Intro -->\n          <tr>\n            <td style=\"font-size:16px; padding-bottom:20px;\">\n               {{ $('Create meeting summary').item.json.text }}\n            </td>\n          </tr>\n\n          <tr>\n            <td style=\"font-size:16px; padding-bottom:20px;\">\n              Lorem ipsum dolor sit amet consectetur adipiscing elit.\n            </td>\n          </tr>\n\n          <!-- Section: Overview -->\n          <tr>\n            <td style=\"font-size:18px; font-weight:bold; padding-bottom:10px;\">\n              Lorem ipsum dolor sit amet consectetur.\n            </td>\n          </tr>\n          <tr>\n            <td style=\"font-size:16px;\">\n              Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.\n            </td>\n          </tr>\n\n          <!-- Features -->\n          <tr>\n            <td style=\"font-size:16px;\">\n              <h4>Key features include:</h4>\n            </td>\n          </tr>\n            <td style=\"font-size:16px; padding-bottom:10px;\">\n              <ul style=\"margin:0 0 0 20px; padding:0;\">\n                <li>Lorem ipsum dolor sit amet consectetur adipiscing elit.</li>\n                <li>Lorem ipsum dolor sit amet consectetur adipiscing elit.</li>\n<li>Lorem ipsum dolor sit amet consectetur adipiscing elit.</li>\n<li>Lorem ipsum dolor sit amet consectetur adipiscing elit.</li>\n              </ul>\n            </td>\n          </tr>\n\n          <!-- Section: Next Steps -->\n          <tr>\n            <td style=\"font-size:18px; font-weight:bold; padding-top:10px;\">\n              Next Steps\n            </td>\n          </tr>\n          <tr>\n            <td style=\"font-size:16px; padding-bottom:10px;\">\n              <ol style=\"margin:10px 0 0 20px; padding:0;\">\n                <li>Lorem ipsum dolor sit amet consectetur adipiscing elit.</li>\n<li>Lorem ipsum dolor sit amet consectetur adipiscing elit.</li>\n<li>Lorem ipsum dolor sit amet consectetur adipiscing elit.</li>\n              </ul>\n            </td>\n          </tr>\n\n          <!-- Closing -->\n          <tr>\n            <td style=\"font-size:16px; padding-bottom:20px;\">\n              Lorem ipsum dolor sit amet consectetur adipiscing elit.\n            </td>\n          </tr>\n\n          <tr>\n            <td style=\"font-size:16px; padding-bottom:20px;\">\n              Thank you,<br><br>\n              Lorem ipsum\n            </td>\n          </tr>\n\n          <!-- Signature -->\n          <tr>\n            <td style=\"font-size:14px; color:#555555; padding-top:20px; border-top:1px solid #dddddd;\">\nLorem ipsum dolor sit amet consectetur adipiscing elit. Dolor sit amet consectetur adipiscing elit quisque faucibus.\n            </td>\n          </tr>\n\n        </table>\n      </td>\n    </tr>\n  </table>\n\n</body>\n</html>\n",
+        "additionalFields": {
+          "bodyContentType": "html",
+          "toRecipients": "={{ $json.properties.email }}"
+        }
+      },
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        832,
+        -80
+      ],
+      "id": "99eb6fc6-9514-42a2-9d85-240eb8b95ad8",
+      "name": "Create a draft",
+      "webhookId": "279772e5-0904-4546-bdfa-24b83a050fdb"
+    },
+    {
+      "parameters": {
+        "content": "## Get Latest Hubspot Engagment\n\nCheck if the Engagement based on this criteria:\n- The Engagement type is 'MEETING'.\n- The Meeting engagement has a property called internalMeetingNotes.\n- The Meeting engagement is less than 10 minutes old.\n- The Meeting engagement's meeting outcome is 'COMPLETED'.\n\nIf it matches the criteria then extract these AI summary parts:\n- Meeting Purpose\n- Action Items\n- Key Takeaways\n- Next Steps",
+        "height": 560,
+        "width": 672
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -576,
+        -416
+      ],
+      "typeVersion": 1,
+      "id": "60e83425-d89a-41a3-9ae6-6433e55d03bb",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Determine the result of meeting\n\nThe LLM generateds two sentences that summarizes the meeting based on the Fathom AI Summary\n\n",
+        "height": 416,
+        "width": 352,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        160,
+        -304
+      ],
+      "typeVersion": 1,
+      "id": "191f23be-000e-4f9d-9aef-adb4114f7421",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a professional email writer with a casual style. You are given raw meeting notes that include the meeting purpose ({{ $json.meetingPurpose }}), key takeaways ({{ $json.keyTakeaways }}), next steps ({{ $json.nextSteps }}), and action items ({{ $json.actionItems }}). Write a maximum of two sentences that briefly summarize their business, similar in tone to this example:\n\n\"It was great connecting with you and learning more about your business and how you are completing digital transformations within your business and productizing that for other businesses.\"\n\n**DO NOT INCLUDE BULLET POINTS OR BOLDING**\n\n**YOUR RESPONSE SHOULD ONLY BE THE TWO SENTENCES**",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        192,
+        -80
+      ],
+      "id": "b7d39b66-423b-49d9-b6cc-718f5f8dc249",
+      "name": "Create meeting summary"
+    },
+    {
+      "parameters": {
+        "jsCode": "const TEN_MINUTES = 10 * 60 * 1000; // 5 minutes in milliseconds\nconst now = Date.now();\n\n// Flatten and filter results\nconst allResults = items.flatMap(item => item.json.results || []);\n\nreturn allResults\n  .filter(entry =>\n    entry.engagement?.type === 'MEETING' &&\n    entry.metadata?.hasOwnProperty('internalMeetingNotes') &&\n    entry.metadata.internalMeetingNotes.trim() !== '' &&\n    now - entry.metadata.endTime <= TEN_MINUTES &&\n    entry.metadata.meetingOutcome == 'COMPLETED'\n  )\n  .map(entry => ({ json: entry }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -256,
+        -80
+      ],
+      "id": "14cd876e-78e7-4b74-8dcc-be24b14089fa",
+      "name": "Filter Engagements"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code node (JavaScript)\n\nfunction escapeRegExp(s) {\n  return s.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\n}\n\nfunction htmlToText(html) {\n  return html\n    .replace(/<a[^>]*>([\\s\\S]*?)<\\/a>/gi, '$1')   // keep anchor text\n    .replace(/<br\\s*\\/?>/gi, '\\n')                // br -> newline\n    .replace(/<\\/p>\\s*<p>/gi, '\\n')               // join paragraphs cleanly\n    .replace(/<[^>]+>/g, '')                      // strip remaining tags\n    .replace(/\\s+/g, ' ')                         // collapse whitespace\n    .trim();\n}\n\nfunction extractSection(html, sectionTitle) {\n  // Match any heading level H1–H6 with optional colon, grab until next heading\n  const pattern = new RegExp(\n    `<h[1-6][^>]*>\\\\s*${escapeRegExp(sectionTitle)}\\\\s*:?\\\\s*</h[1-6]>([\\\\s\\\\S]*?)(?=<h[1-6][^>]*>|$)`,\n    'i'\n  );\n  const match = html.match(pattern);\n  if (!match) return [];\n\n  const content = match[1];\n\n  // Prefer list items\n  const listItems = [...content.matchAll(/<li[^>]*>([\\s\\S]*?)<\\/li>/gi)]\n    .map(m => htmlToText(m[1]))\n    .filter(Boolean);\n  if (listItems.length) return listItems;\n\n  // Fallback: paragraphs (use [\\s\\S] so newlines are included)\n  const paras = [...content.matchAll(/<p[^>]*>([\\s\\S]*?)<\\/p>/gi)]\n    .map(m => htmlToText(m[1]))\n    .filter(Boolean);\n  if (paras.length) return paras;\n\n  // Last resort: strip everything\n  const text = htmlToText(content);\n  return text ? [text] : [];\n}\n\nreturn items.map(item => {\n  const html =\n    item.json?.metadata?.internalMeetingNotes ??\n    item.json?.internalMeetingNotes ??\n    '';\n\n  const meetingPurposeArr = extractSection(html, 'Meeting Purpose');\n\n  return {\n    json: {\n      engagementId: item.json?.engagement?.id,\n      contactIds: item.json?.associations?.contactIds,\n      meetingPurpose: meetingPurposeArr[0] || '',\n      keyTakeaways: extractSection(html, 'Key Takeaways'),\n      actionItems: extractSection(html, 'Action Items'),\n      nextSteps: extractSection(html, 'Next Steps'),\n    },\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -32,
+        -80
+      ],
+      "id": "4089b2ec-dfae-451c-a737-92887149b7a6",
+      "name": "Extract AI Summary"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.hubapi.com/engagements/v1/engagements/recent/modified?count=10",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -480,
+        -80
+      ],
+      "id": "742c2799-edbc-49e3-aa11-4510dcb05249",
+      "name": "Get Recent Engagements"
+    }
+  ],
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Create meeting summary",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Runs Every 5 minutes": {
+      "main": [
+        [
+          {
+            "node": "Get Recent Engagements",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find info of contact": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create meeting summary": {
+      "main": [
+        [
+          {
+            "node": "Find info of contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Engagements": {
+      "main": [
+        [
+          {
+            "node": "Extract AI Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract AI Summary": {
+      "main": [
+        [
+          {
+            "node": "Create meeting summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Recent Engagements": {
+      "main": [
+        [
+          {
+            "node": "Filter Engagements",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0dc57cc3c2829bcff7e13d76521bf2d1b2f20bf315a9e4eb0d557facbe037906"
+  }
+}

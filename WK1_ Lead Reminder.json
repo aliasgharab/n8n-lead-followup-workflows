@@ -1,0 +1,662 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "",
+          "cachedResultUrl": ""
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        208,
+        304
+      ],
+      "id": "bae71a24-2233-4d6c-94b2-cfd37b1b3ccb",
+      "name": "Get row(s) in sheet",
+      "retryOnFail": false,
+      "credentials": {
+        "googleApi": {
+          "id": "FdGoGeczA7ukX9qK",
+          "name": "Google Service Account account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        432,
+        736
+      ],
+      "id": "5276bec1-331a-470d-b299-718affe01387",
+      "name": "Update Lead Record",
+      "credentials": {
+        "googleApi": {
+          "id": "FdGoGeczA7ukX9qK",
+          "name": "Google Service Account account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract the payload from Slack\nconst payload = JSON.parse($json.body.payload);\nconst actionId = payload.actions[0].action_id;\nconst buttonValue = payload.actions[0].value;\nconst userId = payload.user.id;\n\n// Extract lead info from the button value\nconst leadData = JSON.parse(buttonValue);\n\nreturn {\n  json: {\n    leadRowNumber: leadData.row_number,\n    leadName: leadData.name,\n    actionId: actionId,\n    userId: userId,\n    currentDate: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        736
+      ],
+      "id": "e9bd861f-0009-43e2-8f04-0aa5272678f6",
+      "name": "Parse Slack Payload"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json[\"Last Date of Contact\"] }}",
+                    "rightValue": 0,
+                    "operator": {
+                      "type": "string",
+                      "operation": "empty",
+                      "singleValue": true
+                    },
+                    "id": "4379c9c8-5a40-423f-a879-001aac2f0380"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6e4fb319-684e-40d6-a4b5-a49c5182b5be",
+                    "leftValue": "={{ $json[\"Last Date of Contact\"] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        656,
+        304
+      ],
+      "id": "c5d17b91-c7bb-4ee4-abf6-8a798134432c",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9,12,16 * * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -64,
+        304
+      ],
+      "id": "c1a0b838-2ad6-4b35-a471-ad47ec5804b6",
+      "name": "Run at 9 AM, 12 PM, and 4 PM"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4d67ec8c-82da-4839-9140-d56f54fefa7e",
+              "leftValue": "={{ $json[\"Lead Stage\"] }}",
+              "rightValue": "1. Booking In progress",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "c9a697ee-c427-4ed7-932b-32a4ae06f0e6",
+              "leftValue": "={{ $json[\"RT Started\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c700a5d2-2753-4aef-9c2e-c103183af9cc",
+              "leftValue": "={{ $json.Link }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        432,
+        304
+      ],
+      "id": "3070067a-9cfa-4b4b-80e3-1b4700ccd397",
+      "name": "Filter for Valid Lead Stage"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "444a7612-f98d-4da3-8e0f-ffcdf47ed76f",
+              "leftValue": "={{ ((new Date($today) - new Date($json[\"Date of Action\"])) / (1000 * 60 * 60 * 24)) }}",
+              "rightValue": 3,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "ef46ee1d-6f79-4b19-8094-e7f3957d2a10",
+              "leftValue": "={{ $json[\"Date of Action\"] }}",
+              "rightValue": "2025-07-01T00:00:00",
+              "operator": {
+                "type": "dateTime",
+                "operation": "after"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        208
+      ],
+      "id": "6fcb856f-79c0-4cc2-84b2-ec423afc82ee",
+      "name": "Check for valid Date of Action"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "444a7612-f98d-4da3-8e0f-ffcdf47ed76f",
+              "leftValue": "={{ ((new Date($today) - new Date($json[\"Last Date of Contact\"])) / (1000 * 60 * 60 * 24)) }}",
+              "rightValue": 3,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "679313dc-e503-4d7d-95f2-5a4a3fceae0d",
+              "leftValue": "={{ $json[\"Last Date of Contact\"] }}",
+              "rightValue": "2025-07-01T00:00:00",
+              "operator": {
+                "type": "dateTime",
+                "operation": "after"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        400
+      ],
+      "id": "d751071b-e073-4fe4-be8c-e086d5e6e6ed",
+      "name": "Check for valid Last Date of Contact"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1104,
+        304
+      ],
+      "id": "0f24e9b4-7508-4fbb-8306-6a10cdbe3f75",
+      "name": "Merge all items"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c6f0fa0e-1cbf-4da9-8928-a11502da0991",
+              "name": "Last Date of Contact",
+              "type": "string",
+              "value": "={{ new Date($json[\"Last Date of Contact\"]).toISOString() }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "bdc66e95-4c52-433b-a06b-a5ea9ead9964",
+      "name": "Fix Dates to Luxon for formatting",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1328,
+        304
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "Last Date of Contact"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        1552,
+        304
+      ],
+      "id": "5d98a3ea-b734-45cb-9168-7e592f0ac989",
+      "name": "Sort for oldest dates"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "Name"
+            },
+            {
+              "fieldToAggregate": "Link"
+            },
+            {
+              "fieldToAggregate": "Notes"
+            },
+            {
+              "fieldToAggregate": "row_number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1776,
+        304
+      ],
+      "id": "0b1325da-8b77-45cf-bd0c-0a16f03f17b2",
+      "name": "Combine items into one array"
+    },
+    {
+      "parameters": {
+        "jsCode": "const maxLeads = 10; // Change this number as needed\n\nlet blocksWrapper = {\n  \"blocks\": [\n    {\n      \"type\": \"header\",\n      \"text\": {\n        \"type\": \"plain_text\",\n        \"text\": \"📌 Daily Lead Follow-Up Reminder\",\n        \"emoji\": true\n      }\n    },\n    {\n      \"type\": \"section\",\n      \"text\": {\n        \"type\": \"mrkdwn\",\n        \"text\": \"*The following leads are pending follow-up:*\"\n      }\n    },\n    {\n      \"type\": \"divider\"\n    }\n  ]\n};\n\nconst items = $input.all()[0].json;\n\nfor (let i = 0; i < Math.min(items.Name.length, maxLeads); i++) {\n\n  // Create button value with lead data for tracking\n  const buttonValue = JSON.stringify({\n    row_number: items.row_number[i],\n    name: items.Name[i],\n    link: items.Link[i]\n  });\n\n  blocksWrapper.blocks.push({\n    \"type\": \"section\",\n    \"text\": {\n      \"type\": \"mrkdwn\",\n      \"text\": `*Name:* ${items.Name[i]}\\n*Current Notes:* ${items.Notes[i] || 'No notes available'}`\n    },\n    \"accessory\": {\n      \"type\": \"button\",\n      \"text\": {\n        \"type\": \"plain_text\",\n        \"text\": \"Go to LinkedIn\",\n        \"emoji\": true\n      },\n      \"value\": buttonValue,\n      \"action_id\": \"linkedin_followup_button\",\n      \"url\": `${items.Link[i]}`,\n      \"style\": \"primary\"\n    }\n  });\n  \n  blocksWrapper.blocks.push({\n    \"type\": \"divider\"\n  });\n}\n\nreturn [\n  {\n    json: {\n      blocksWrapper\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        304
+      ],
+      "id": "2182f8fc-2fa3-45f4-ae18-6bcb95777bcc",
+      "name": "Create block message for Slack"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C095VLRHY3C",
+          "mode": "list",
+          "cachedResultName": "lead-reminder"
+        },
+        "messageType": "block",
+        "blocksUi": "={{ $json.blocksWrapper }}",
+        "text": "=📌 Daily Lead Follow-Up Reminder",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2224,
+        304
+      ],
+      "id": "d3ba4584-9552-495f-9b4c-566092f4946a",
+      "name": "Send message",
+      "webhookId": "3e6114f2-01c8-4fec-af9f-bc5fd0107549",
+      "alwaysOutputData": false,
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "slack-button",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -16,
+        736
+      ],
+      "id": "fa759182-5aca-4bc8-93a9-7bbe34aa0221",
+      "name": "Listen for button press",
+      "webhookId": "bfbd910e-01b5-46f4-8e8d-afae7fc9003e"
+    },
+    {
+      "parameters": {
+        "content": "## Filtering Process\n1. It Gets all the Leads that have this following aspects:\n   - Has lead stage : '1. Booking In progress'\n   - RT is not started\n   - Has a LinkedIn link\n2. Then a switch determines if they have a Last Date of Contact or not (This switch can be removed if all targeted data uses Last Date of Contact)\n3. The individual filter nodes after if Date of Action or Last Date of contact is 3 days or older than current date\n\n\n",
+        "height": 528,
+        "width": 960
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        96,
+        32
+      ],
+      "typeVersion": 1,
+      "id": "5484fb3f-735f-4fc2-83a4-68ee88ae3e8c",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Formatting Process\n1. Merge all the items in both data inputs for ease of formatting\n2. Fix the date to Luxon to account of unformatted dates passed from Clients Tracker\n3. Sort dates to oldest to follow-up with older leads\n4. Combine all items into array for Slack block message\n\n\n",
+        "height": 384,
+        "width": 832,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1088,
+        112
+      ],
+      "typeVersion": 1,
+      "id": "3185b98a-32bc-4946-94b6-64ca913bf7ed",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Creating Slack Message\nThe code block has a variable ``maxLeads`` which determines that amount of leads sent in the slack message, change this if you want to increase/decrease leads to follow-up with.\n\nThe rest of the code block follows constructing the message based on [Slack's Block Kit Docs](https://docs.slack.dev/block-kit/)\n\nNote: Formatting the message is very important for the block message so it can break easily if not done correctly",
+        "height": 432,
+        "width": 480,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1952,
+        64
+      ],
+      "typeVersion": 1,
+      "id": "0e94bbf1-cdf7-4356-b50b-e68b0af2dbfb",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Lead Update based on Button press\n1. Listens for button press\n2. Extracts the Lead Data from the buttons pressed\n3. Updates the Lead information accordingly in the Client Tracker",
+        "height": 384,
+        "width": 768,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -80,
+        592
+      ],
+      "typeVersion": 1,
+      "id": "604f3d8a-e953-4c93-941e-92c4ef08672a",
+      "name": "Sticky Note3"
+    }
+  ],
+  "connections": {
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter for Valid Lead Stage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Slack Payload": {
+      "main": [
+        [
+          {
+            "node": "Update Lead Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Check for valid Date of Action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check for valid Last Date of Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run at 9 AM, 12 PM, and 4 PM": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter for Valid Lead Stage": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check for valid Date of Action": {
+      "main": [
+        [
+          {
+            "node": "Merge all items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check for valid Last Date of Contact": {
+      "main": [
+        [
+          {
+            "node": "Merge all items",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge all items": {
+      "main": [
+        [
+          {
+            "node": "Fix Dates to Luxon for formatting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fix Dates to Luxon for formatting": {
+      "main": [
+        [
+          {
+            "node": "Sort for oldest dates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort for oldest dates": {
+      "main": [
+        [
+          {
+            "node": "Combine items into one array",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine items into one array": {
+      "main": [
+        [
+          {
+            "node": "Create block message for Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create block message for Slack": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listen for button press": {
+      "main": [
+        [
+          {
+            "node": "Parse Slack Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0dc57cc3c2829bcff7e13d76521bf2d1b2f20bf315a9e4eb0d557facbe037906"
+  }
+}

@@ -1,0 +1,353 @@
+{
+  "name": "WK6: Populate missing emails in Sheet",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "",
+          "cachedResultUrl": ""
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        -752,
+        96
+      ],
+      "id": "9e7c5ccc-4009-4282-a7b1-a453aa0fe1c9",
+      "name": "Get Leads Missing Emails",
+      "credentials": {
+        "googleApi": {
+          "id": "65iKPQsTzQHLe5Ik",
+          "name": "Google Service Account account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "eeb9e190-da3e-49bc-a00a-a1b535652798",
+              "leftValue": "={{ $json.Email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -576,
+        96
+      ],
+      "id": "9cb11cc5-bbdf-40e8-b344-4f4d7808ef5c",
+      "name": "Filter Leads Without Email"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -352,
+        96
+      ],
+      "id": "4b43cac4-253b-4662-b480-f697f7d10955",
+      "name": "Process Leads in Batches"
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "operation": "search",
+        "limit": 1,
+        "filterGroupsUi": {
+          "filterGroupsValues": [
+            {
+              "filtersUi": {
+                "filterValues": [
+                  {
+                    "propertyName": "hs_full_name_or_email|string",
+                    "operator": "CONTAINS_TOKEN",
+                    "value": "={{ $json.Name }}"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.1,
+      "position": [
+        -112,
+        112
+      ],
+      "id": "6894a455-0731-41ac-b2ab-6f9cb9e366f0",
+      "name": "Lookup Contact in HubSpot",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "125a4f1f-f7ed-4000-bb83-aca3df7ab8bb",
+              "leftValue": "={{$input.item.json}}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        80,
+        112
+      ],
+      "id": "024d9c46-3111-4db5-a6e4-0203a5d0c122",
+      "name": "Check Contact Found"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        336,
+        96
+      ],
+      "id": "5d3359a2-00c4-498e-bb9e-181da6c96726",
+      "name": "Update Lead Email in Sheet",
+      "credentials": {
+        "googleApi": {
+          "id": "FdGoGeczA7ukX9qK",
+          "name": "Google Service Account account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        512,
+        96
+      ],
+      "id": "8964266e-84d2-4aaf-af70-ac296a72cac0",
+      "name": "Rate Limit Delay",
+      "webhookId": "257af34b-0718-4391-98f2-0f6da839da30"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 12
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -960,
+        96
+      ],
+      "id": "49ed175c-8b6d-4209-ad9e-2e9a12b7b667",
+      "name": "Daily Trigger"
+    },
+    {
+      "parameters": {
+        "content": "## Filter leads with missing emails\n- First get all the rows within the google sheet\n- Filter the rows if the ``email`` cell is empty",
+        "height": 448,
+        "width": 400
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -816,
+        -96
+      ],
+      "typeVersion": 1,
+      "id": "f191bc11-bec0-4130-b5d6-2450bc3d274c",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "# Populate emails in missing rows\n- Loop through each of the filtered rows\n- Use a row identifier (like last name) and cross reference within HubSpot CRM records\n- If there is a match, add the missing email to the respective row in the google sheet",
+        "height": 448,
+        "width": 1072,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -384,
+        -96
+      ],
+      "typeVersion": 1,
+      "id": "056ebea2-4f96-4f12-a544-603c454dad28",
+      "name": "Sticky Note3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get Leads Missing Emails": {
+      "main": [
+        [
+          {
+            "node": "Filter Leads Without Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Leads Without Email": {
+      "main": [
+        [
+          {
+            "node": "Process Leads in Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Leads in Batches": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Lookup Contact in HubSpot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lookup Contact in HubSpot": {
+      "main": [
+        [
+          {
+            "node": "Check Contact Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Contact Found": {
+      "main": [
+        [
+          {
+            "node": "Update Lead Email in Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Process Leads in Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Lead Email in Sheet": {
+      "main": [
+        [
+          {
+            "node": "Rate Limit Delay",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rate Limit Delay": {
+      "main": [
+        [
+          {
+            "node": "Process Leads in Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Leads Missing Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b6fd44a6-621c-477b-96dc-63515e3eab9c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0dc57cc3c2829bcff7e13d76521bf2d1b2f20bf315a9e4eb0d557facbe037906"
+  },
+  "id": "zTQnTqWfR6jLJvy0",
+  "tags": []
+}

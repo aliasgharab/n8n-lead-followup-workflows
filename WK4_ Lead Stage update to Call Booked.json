@@ -1,0 +1,312 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "*/5 9-23 * * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -848,
+        144
+      ],
+      "id": "7de8778d-8857-427b-8d11-ffca30283c4b",
+      "name": "Runs Every 5 minutes"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        16,
+        144
+      ],
+      "id": "0b1a10e5-572e-479c-a85a-3e4a171ed275",
+      "name": "Get Rows",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleApi": {
+          "id": "FdGoGeczA7ukX9qK",
+          "name": "Google Service Account account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "operation": "search",
+        "limit": 1,
+        "filterGroupsUi": {
+          "filterGroupsValues": [
+            {
+              "filtersUi": {
+                "filterValues": [
+                  {
+                    "propertyName": "hs_object_id|number",
+                    "value": "={{ $json.associations.contactIds[0] }}"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.1,
+      "position": [
+        -144,
+        144
+      ],
+      "id": "c70f138b-a9e8-4a13-972c-a12abb12f325",
+      "name": "Find info of contact"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.hubapi.com/engagements/v1/engagements/recent/modified?count=100",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -608,
+        144
+      ],
+      "id": "a91cbd12-03ef-4b21-92c0-2328277ca1ee",
+      "name": "Get Recent Engagements"
+    },
+    {
+      "parameters": {
+        "jsCode": "const FIVE_MINUTES = 5 * 60 * 1000; // 5 minutes in milliseconds\nconst now = Date.now();\n\n// Flatten and filter results\nconst allResults = items.flatMap(item => item.json.results || []);\n\nreturn allResults\n  .filter(entry =>\n    entry.engagement?.type === 'MEETING' &&\n    (entry.metadata.meetingOutcome == 'SCHEDULED' || entry.metadata.meetingOutcome == 'RESCHEDULED') &&\n    now - entry.engagement?.createdAt <= FIVE_MINUTES\n  )\n  .map(entry => ({ json: entry }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -384,
+        144
+      ],
+      "id": "b485d830-7cd6-4dac-a090-37030fe7e603",
+      "name": "Filter Engagements for new Scheduled Meetings"
+    },
+    {
+      "parameters": {
+        "content": "## Matching with Lead in Client Tracker\n\nAfter getting the HubSpot contact, check if lead is in the client tracker (using email as matching property). If not, then send a message in slack informing the gap of data in the client tracker",
+        "height": 512,
+        "width": 832,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -176,
+        -80
+      ],
+      "typeVersion": 1,
+      "id": "a14611ae-6409-4a24-a7c1-d8755529bdfa",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Get Latest Hubspot Engagment\n\nCheck if the Engagement based on this criteria:\n- The Engagement type is 'MEETING'.\n- The Meeting engagement is less than 5 minutes old.\n- The Meeting engagement's meeting outcome is 'SCHEDULED' or 'RESCHEDULED'.",
+        "height": 464,
+        "width": 464
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -672,
+        -80
+      ],
+      "typeVersion": 1,
+      "id": "82b2e65f-b404-40a4-a76f-5a79f8942424",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ca00aef8-033a-44fd-b783-2f30108032de",
+              "leftValue": "={{ $input.item.json}}",
+              "rightValue": "Cold Lead",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        144
+      ],
+      "id": "5cd8efff-5dd0-40e2-9556-196b339dbfd4",
+      "name": "Check if a lead is found"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        464,
+        64
+      ],
+      "id": "68e8c80a-fb57-43a3-bdfc-7cfb6e1976f7",
+      "name": "Update lead stage",
+      "credentials": {
+        "googleApi": {
+          "id": "FdGoGeczA7ukX9qK",
+          "name": "Google Service Account account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0992CK8G9X",
+          "mode": "list",
+          "cachedResultName": "errors"
+        },
+        "text": "=WK4: {{ $('Find info of contact').item.json.properties.firstname }} {{ $('Find info of contact').item.json.properties.lastname }} is not in the Client Tracker or has a different name",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        464,
+        272
+      ],
+      "id": "433e458f-6a62-4f1e-b9ad-036eaf01117d",
+      "name": "Send a message",
+      "webhookId": "3e6114f2-01c8-4fec-af9f-bc5fd0107549",
+      "alwaysOutputData": false,
+      "notesInFlow": false
+    }
+  ],
+  "connections": {
+    "Runs Every 5 minutes": {
+      "main": [
+        [
+          {
+            "node": "Get Recent Engagements",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Rows": {
+      "main": [
+        [
+          {
+            "node": "Check if a lead is found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find info of contact": {
+      "main": [
+        [
+          {
+            "node": "Get Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Recent Engagements": {
+      "main": [
+        [
+          {
+            "node": "Filter Engagements for new Scheduled Meetings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Engagements for new Scheduled Meetings": {
+      "main": [
+        [
+          {
+            "node": "Find info of contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if a lead is found": {
+      "main": [
+        [
+          {
+            "node": "Update lead stage",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0dc57cc3c2829bcff7e13d76521bf2d1b2f20bf315a9e4eb0d557facbe037906"
+  }
+}
