@@ -1,0 +1,22 @@
+# Secrets and local configuration — never commit credential values,
+# live channel/sheet IDs, or un-sanitized n8n exports.
+.env
+.env.*
+!.env.example
+
+# n8n local data and backups (workflow JSON in workflows/ IS tracked)
+n8n-*/
+backups/
+*.sqlite
+*.sqlite3
+
+# Python (scripts/validate_workflows.py)
+__pycache__/
+*.py[cod]
+
+# Editors / OS
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~

@@ -1,4 +1,5 @@
 {
+  "name": "WK3: No Show Drip Campaign",
   "nodes": [
     {
       "parameters": {
@@ -55,8 +56,8 @@
       "name": "Get row(s) in sheet for No Show",
       "credentials": {
         "googleApi": {
-          "id": "FdGoGeczA7ukX9qK",
-          "name": "Google Service Account account 2"
+          "id": null,
+          "name": "REPLACE: Google Service Account"
         }
       }
     },
@@ -205,7 +206,7 @@
         "select": "channel",
         "channelId": {
           "__rl": true,
-          "value": "C0992CK8G9X",
+          "value": "",
           "mode": "list",
           "cachedResultName": "errors"
         },
@@ -229,7 +230,7 @@
         "select": "channel",
         "channelId": {
           "__rl": true,
-          "value": "C0992CK8G9X",
+          "value": "",
           "mode": "list",
           "cachedResultName": "errors"
         },
@@ -819,7 +820,6 @@
   },
   "pinData": {},
   "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "0dc57cc3c2829bcff7e13d76521bf2d1b2f20bf315a9e4eb0d557facbe037906"
+    "templateCredsSetupCompleted": true
   }
 }

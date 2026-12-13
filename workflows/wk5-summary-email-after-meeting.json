@@ -1,4 +1,5 @@
 {
+  "name": "WK5: Summary Email after Meeting",
   "nodes": [
     {
       "parameters": {
@@ -138,7 +139,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const TEN_MINUTES = 10 * 60 * 1000; // 5 minutes in milliseconds\nconst now = Date.now();\n\n// Flatten and filter results\nconst allResults = items.flatMap(item => item.json.results || []);\n\nreturn allResults\n  .filter(entry =>\n    entry.engagement?.type === 'MEETING' &&\n    entry.metadata?.hasOwnProperty('internalMeetingNotes') &&\n    entry.metadata.internalMeetingNotes.trim() !== '' &&\n    now - entry.metadata.endTime <= TEN_MINUTES &&\n    entry.metadata.meetingOutcome == 'COMPLETED'\n  )\n  .map(entry => ({ json: entry }));\n"
+        "jsCode": "const TEN_MINUTES = 10 * 60 * 1000; // 10 minutes in milliseconds\nconst now = Date.now();\n\n// Flatten and filter results\nconst allResults = items.flatMap(item => item.json.results || []);\n\nreturn allResults\n  .filter(entry =>\n    entry.engagement?.type === 'MEETING' &&\n    entry.metadata?.hasOwnProperty('internalMeetingNotes') &&\n    entry.metadata.internalMeetingNotes.trim() !== '' &&\n    now - entry.metadata.endTime <= TEN_MINUTES &&\n    entry.metadata.meetingOutcome == 'COMPLETED'\n  )\n  .map(entry => ({ json: entry }));\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -260,7 +261,6 @@
   },
   "pinData": {},
   "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "0dc57cc3c2829bcff7e13d76521bf2d1b2f20bf315a9e4eb0d557facbe037906"
+    "templateCredsSetupCompleted": true
   }
 }
