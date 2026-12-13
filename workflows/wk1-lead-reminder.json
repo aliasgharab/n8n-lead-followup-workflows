@@ -1,4 +1,5 @@
 {
+  "name": "WK1: Lead Reminder",
   "nodes": [
     {
       "parameters": {
@@ -27,8 +28,8 @@
       "retryOnFail": false,
       "credentials": {
         "googleApi": {
-          "id": "FdGoGeczA7ukX9qK",
-          "name": "Google Service Account account 2"
+          "id": null,
+          "name": "REPLACE: Google Service Account"
         }
       }
     },
@@ -57,8 +58,8 @@
       "name": "Update Lead Record",
       "credentials": {
         "googleApi": {
-          "id": "FdGoGeczA7ukX9qK",
-          "name": "Google Service Account account 2"
+          "id": null,
+          "name": "REPLACE: Google Service Account"
         }
       }
     },
@@ -401,7 +402,7 @@
         "select": "channel",
         "channelId": {
           "__rl": true,
-          "value": "C095VLRHY3C",
+          "value": "",
           "mode": "list",
           "cachedResultName": "lead-reminder"
         },
@@ -656,7 +657,6 @@
   },
   "pinData": {},
   "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "0dc57cc3c2829bcff7e13d76521bf2d1b2f20bf315a9e4eb0d557facbe037906"
+    "templateCredsSetupCompleted": true
   }
 }

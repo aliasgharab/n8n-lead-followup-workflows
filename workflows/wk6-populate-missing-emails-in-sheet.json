@@ -1,5 +1,5 @@
 {
-  "name": "WK6: Populate missing emails in Sheet",
+  "name": "WK6: Populate Missing Emails in Sheet",
   "nodes": [
     {
       "parameters": {
@@ -27,8 +27,8 @@
       "name": "Get Leads Missing Emails",
       "credentials": {
         "googleApi": {
-          "id": "65iKPQsTzQHLe5Ik",
-          "name": "Google Service Account account"
+          "id": null,
+          "name": "REPLACE: Google Service Account"
         }
       }
     },
@@ -170,8 +170,8 @@
       "name": "Update Lead Email in Sheet",
       "credentials": {
         "googleApi": {
-          "id": "FdGoGeczA7ukX9qK",
-          "name": "Google Service Account account 2"
+          "id": null,
+          "name": "REPLACE: Google Service Account"
         }
       }
     },
@@ -240,7 +240,6 @@
       "name": "Sticky Note3"
     }
   ],
-  "pinData": {},
   "connections": {
     "Get Leads Missing Emails": {
       "main": [
@@ -339,15 +338,11 @@
       ]
     }
   },
-  "active": false,
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "b6fd44a6-621c-477b-96dc-63515e3eab9c",
+  "pinData": {},
   "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "0dc57cc3c2829bcff7e13d76521bf2d1b2f20bf315a9e4eb0d557facbe037906"
-  },
-  "id": "zTQnTqWfR6jLJvy0",
-  "tags": []
+    "templateCredsSetupCompleted": true
+  }
 }

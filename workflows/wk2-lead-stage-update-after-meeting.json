@@ -1,8 +1,9 @@
 {
+  "name": "WK2: Lead Stage Update after Meeting",
   "nodes": [
     {
       "parameters": {
-        "jsCode": "const TEN_MINUTES = 10 * 60 * 1000; // 5 minutes in milliseconds\nconst now = Date.now();\n\n// Flatten and filter results\nconst allResults = items.flatMap(item => item.json.results || []);\n\nreturn allResults\n  .filter(entry =>\n    entry.engagement?.type === 'MEETING' &&\n    entry.metadata?.hasOwnProperty('internalMeetingNotes') &&\n    entry.metadata.internalMeetingNotes.trim() !== '' &&\n    now - entry.metadata.endTime <= TEN_MINUTES &&\n    entry.metadata.meetingOutcome == 'COMPLETED'\n  )\n  .map(entry => ({ json: entry }));\n"
+        "jsCode": "const TEN_MINUTES = 10 * 60 * 1000; // 10 minutes in milliseconds\nconst now = Date.now();\n\n// Flatten and filter results\nconst allResults = items.flatMap(item => item.json.results || []);\n\nreturn allResults\n  .filter(entry =>\n    entry.engagement?.type === 'MEETING' &&\n    entry.metadata?.hasOwnProperty('internalMeetingNotes') &&\n    entry.metadata.internalMeetingNotes.trim() !== '' &&\n    now - entry.metadata.endTime <= TEN_MINUTES &&\n    entry.metadata.meetingOutcome == 'COMPLETED'\n  )\n  .map(entry => ({ json: entry }));\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -62,8 +63,8 @@
       "name": "OpenAI Chat Model",
       "credentials": {
         "openAiApi": {
-          "id": "3sjeWqBHnKf1al14",
-          "name": "OpenAi account"
+          "id": null,
+          "name": "REPLACE: OpenAI API"
         }
       }
     },
@@ -226,8 +227,8 @@
       "alwaysOutputData": true,
       "credentials": {
         "googleApi": {
-          "id": "FdGoGeczA7ukX9qK",
-          "name": "Google Service Account account 2"
+          "id": null,
+          "name": "REPLACE: Google Service Account"
         }
       }
     },
@@ -290,8 +291,8 @@
       "name": "Pitched Platform - Update details of Lead in sheet",
       "credentials": {
         "googleApi": {
-          "id": "FdGoGeczA7ukX9qK",
-          "name": "Google Service Account account 2"
+          "id": null,
+          "name": "REPLACE: Google Service Account"
         }
       }
     },
@@ -300,7 +301,7 @@
         "select": "channel",
         "channelId": {
           "__rl": true,
-          "value": "C0992CK8G9X",
+          "value": "",
           "mode": "list",
           "cachedResultName": "errors"
         },
@@ -406,8 +407,8 @@
       "name": "Cold Lead - Update details of Lead in sheet",
       "credentials": {
         "googleApi": {
-          "id": "FdGoGeczA7ukX9qK",
-          "name": "Google Service Account account 2"
+          "id": null,
+          "name": "REPLACE: Google Service Account"
         }
       }
     },
@@ -571,7 +572,6 @@
   },
   "pinData": {},
   "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "0dc57cc3c2829bcff7e13d76521bf2d1b2f20bf315a9e4eb0d557facbe037906"
+    "templateCredsSetupCompleted": true
   }
 }
